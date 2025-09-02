@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 
 const playerIcons = [
   "🐱",
@@ -19,11 +19,24 @@ const playerIcons = [
 export default function GameRoom() {
   const { roomCode } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Get settings and players from navigation state
+  const roomSettings = location.state?.roomSettings || {
+    questionCount: 10,
+    timePerQuestion: 30,
+    topic: "General",
+    difficulty: "medium",
+  };
+
+  const initialPlayers = location.state?.players || [
+    { id: 1, name: "You", score: 0, icon: "🐱", isYou: true },
+  ];
 
   const [gameState, setGameState] = useState({
     currentQuestionIndex: 0,
-    totalQuestions: 10,
-    timeLeft: 30,
+    totalQuestions: roomSettings.questionCount,
+    timeLeft: roomSettings.timePerQuestion,
     isAnswered: false,
     selectedAnswer: null,
     showResults: false,
@@ -40,14 +53,11 @@ export default function GameRoom() {
     correctAnswer: "A",
   });
 
-  const [players, setPlayers] = useState([
-    { id: 1, name: "Quiz Master", score: 250, icon: "🐱", isYou: true },
-    { id: 2, name: "Brainy Bob", score: 200, icon: "🐶", isYou: false },
-    { id: 3, name: "Smart Sarah", score: 180, icon: "🦊", isYou: false },
-    { id: 4, name: "Clever Chris", score: 150, icon: "🐸", isYou: false },
-  ]);
+  const [players, setPlayers] = useState(
+    initialPlayers.map((player) => ({ ...player, score: 0 }))
+  );
 
-  const [timer, setTimer] = useState(30);
+  const [timer, setTimer] = useState(roomSettings.timePerQuestion);
 
   // Timer effect
   useEffect(() => {
@@ -70,6 +80,15 @@ export default function GameRoom() {
       isAnswered: true,
     }));
 
+    // Update player score if correct
+    if (option === currentQuestion.correctAnswer) {
+      setPlayers((prev) =>
+        prev.map((player) =>
+          player.isYou ? { ...player, score: player.score + 50 } : player
+        )
+      );
+    }
+
     // Show results for 3 seconds, then next question
     setTimeout(() => {
       nextQuestion();
@@ -88,7 +107,12 @@ export default function GameRoom() {
   const nextQuestion = () => {
     if (gameState.currentQuestionIndex + 1 >= gameState.totalQuestions) {
       // Game finished
-      navigate(`/results/${roomCode}`);
+      navigate(`/results/${roomCode}`, {
+        state: {
+          players,
+          roomSettings,
+        },
+      });
       return;
     }
 
@@ -115,7 +139,7 @@ export default function GameRoom() {
       isAnswered: false,
       selectedAnswer: null,
     }));
-    setTimer(30);
+    setTimer(roomSettings.timePerQuestion);
   };
 
   const getAnswerStyle = (option) => {

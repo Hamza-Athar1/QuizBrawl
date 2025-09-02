@@ -49,9 +49,14 @@ export default function CreateRoom() {
     setTimeout(() => {
       console.log("Creating room with settings:", roomSettings);
       setIsCreating(false);
-      // Navigate to waiting room with generated room code
+      // Navigate to waiting room with generated room code and settings
       const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-      navigate(`/room/${roomCode}`);
+      navigate(`/room/${roomCode}`, {
+        state: {
+          roomSettings,
+          isCreator: true,
+        },
+      });
     }, 2000);
   };
 

@@ -1,32 +1,56 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 
-const playerIcons = ['🐱', '🐶', '🦊', '🐸', '🐯', '🦁', '🐻', '🐼', '🐨', '🐰', '🦄', '🐙'];
+const playerIcons = [
+  "🐱",
+  "🐶",
+  "🦊",
+  "🐸",
+  "🐯",
+  "🦁",
+  "🐻",
+  "🐼",
+  "🐨",
+  "🐰",
+  "🦄",
+  "🐙",
+];
 
 export default function WaitingRoom() {
   const { roomCode } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // Mock room settings (in real app, this would come from database)
-  const [roomSettings] = useState({
-    roomName: "Epic Quiz Battle",
-    topic: "Science",
-    difficulty: "medium",
-    questionCount: 10,
-    timePerQuestion: 30,
-    maxPlayers: 8
+  // Get room settings from navigation state (if creator) or default (if joiner)
+  const [roomSettings] = useState(() => {
+    if (location.state?.roomSettings) {
+      // Creator: use passed settings
+      return location.state.roomSettings;
+    } else {
+      // Joiner: use default settings (would fetch from database in real app)
+      return {
+        roomName: "Quiz Room",
+        topic: "General",
+        difficulty: "medium",
+        questionCount: 10,
+        timePerQuestion: 30,
+        maxPlayers: 8,
+      };
+    }
   });
 
+  const isCreator = location.state?.isCreator || false;
+
   const [players, setPlayers] = useState([
-    { 
-      id: 1, 
-      name: "Quiz Master", 
-      icon: playerIcons[0], 
-      isHost: true, 
+    {
+      id: 1,
+      name: location.state?.roomSettings?.playerName || "You",
+      icon: playerIcons[0],
+      isHost: isCreator,
       isYou: true,
       isReady: true,
-      joinedAt: new Date()
-    }
+      joinedAt: new Date(),
+    },
   ]);
 
   const [isStarting, setIsStarting] = useState(false);
@@ -37,7 +61,7 @@ export default function WaitingRoom() {
     const simulateJoins = () => {
       const names = ["Brainy Bob", "Smart Sarah", "Clever Chris", "Wise Will"];
       let playerCount = 1;
-      
+
       const interval = setInterval(() => {
         if (playerCount < 4 && Math.random() > 0.7) {
           const newPlayer = {
@@ -47,13 +71,13 @@ export default function WaitingRoom() {
             isHost: false,
             isYou: false,
             isReady: Math.random() > 0.3,
-            joinedAt: new Date()
+            joinedAt: new Date(),
           };
-          
-          setPlayers(prev => [...prev, newPlayer]);
+
+          setPlayers((prev) => [...prev, newPlayer]);
           playerCount++;
         }
-        
+
         if (playerCount >= 4) {
           clearInterval(interval);
         }
@@ -75,7 +99,13 @@ export default function WaitingRoom() {
       return () => clearTimeout(timer);
     } else if (countdown === 0) {
       // Start the game
-      navigate(`/game/${roomCode}`);
+      navigate(`/game/${roomCode}`, {
+        state: {
+          roomSettings,
+          players,
+          isCreator,
+        },
+      });
     }
   }, [countdown, roomCode, navigate]);
 
@@ -91,12 +121,12 @@ export default function WaitingRoom() {
   };
 
   const handleLeaveRoom = () => {
-    navigate('/');
+    navigate("/");
   };
 
-  const currentPlayer = players.find(p => p.isYou);
+  const currentPlayer = players.find((p) => p.isYou);
   const isHost = currentPlayer?.isHost;
-  const readyPlayersCount = players.filter(p => p.isReady).length;
+  const readyPlayersCount = players.filter((p) => p.isReady).length;
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-pink-400 via-purple-500 to-cyan-400 relative overflow-hidden">
@@ -115,9 +145,7 @@ export default function WaitingRoom() {
             <div className="text-8xl font-black mb-4 animate-pulse">
               {countdown}
             </div>
-            <div className="text-2xl font-bold">
-              Starting Game...
-            </div>
+            <div className="text-2xl font-bold">Starting Game...</div>
           </div>
         </div>
       )}
@@ -130,10 +158,12 @@ export default function WaitingRoom() {
               Waiting Room
             </span>
           </h1>
-          
+
           {/* Room Code Display */}
           <div className="mb-4">
-            <p className="text-sm opacity-90 mb-2">Share this code with friends:</p>
+            <p className="text-sm opacity-90 mb-2">
+              Share this code with friends:
+            </p>
             <div className="flex items-center justify-center space-x-2">
               <div className="bg-white/20 backdrop-blur-md rounded-xl px-6 py-3 border-2 border-white/30">
                 <span className="text-2xl font-black tracking-widest text-yellow-300">
@@ -151,7 +181,6 @@ export default function WaitingRoom() {
         </div>
 
         <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
           {/* Room Settings */}
           <div className="lg:col-span-1">
             <div className="bg-white/15 backdrop-blur-md rounded-2xl p-6 border-2 border-white/30 mb-6">
@@ -161,27 +190,39 @@ export default function WaitingRoom() {
               <div className="space-y-3 text-white">
                 <div className="flex justify-between items-center">
                   <span className="text-sm opacity-80">Room Name:</span>
-                  <span className="font-bold text-sm">{roomSettings.roomName}</span>
+                  <span className="font-bold text-sm">
+                    {roomSettings.roomName}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm opacity-80">Topic:</span>
-                  <span className="font-bold text-sm">{roomSettings.topic}</span>
+                  <span className="font-bold text-sm">
+                    {roomSettings.topic}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm opacity-80">Difficulty:</span>
-                  <span className="font-bold text-sm capitalize">{roomSettings.difficulty}</span>
+                  <span className="font-bold text-sm capitalize">
+                    {roomSettings.difficulty}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm opacity-80">Questions:</span>
-                  <span className="font-bold text-sm">{roomSettings.questionCount}</span>
+                  <span className="font-bold text-sm">
+                    {roomSettings.questionCount}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm opacity-80">Time per Q:</span>
-                  <span className="font-bold text-sm">{roomSettings.timePerQuestion}s</span>
+                  <span className="font-bold text-sm">
+                    {roomSettings.timePerQuestion}s
+                  </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm opacity-80">Max Players:</span>
-                  <span className="font-bold text-sm">{roomSettings.maxPlayers}</span>
+                  <span className="font-bold text-sm">
+                    {roomSettings.maxPlayers}
+                  </span>
                 </div>
               </div>
             </div>
@@ -201,12 +242,12 @@ export default function WaitingRoom() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {players.map((player) => (
-                  <div 
+                  <div
                     key={player.id}
                     className={`flex items-center space-x-3 p-3 rounded-lg border ${
-                      player.isYou 
-                        ? 'bg-yellow-400/30 border-yellow-400/50' 
-                        : 'bg-white/10 border-white/20'
+                      player.isYou
+                        ? "bg-yellow-400/30 border-yellow-400/50"
+                        : "bg-white/10 border-white/20"
                     }`}
                   >
                     <span className="text-2xl">{player.icon}</span>
@@ -227,11 +268,13 @@ export default function WaitingRoom() {
                         )}
                       </div>
                       <div className="flex items-center space-x-2">
-                        <div className={`w-2 h-2 rounded-full ${
-                          player.isReady ? 'bg-green-400' : 'bg-red-400'
-                        }`}></div>
+                        <div
+                          className={`w-2 h-2 rounded-full ${
+                            player.isReady ? "bg-green-400" : "bg-red-400"
+                          }`}
+                        ></div>
                         <span className="text-white/80 text-xs">
-                          {player.isReady ? 'Ready' : 'Not Ready'}
+                          {player.isReady ? "Ready" : "Not Ready"}
                         </span>
                       </div>
                     </div>
@@ -239,14 +282,18 @@ export default function WaitingRoom() {
                 ))}
 
                 {/* Empty slots */}
-                {Array.from({ length: roomSettings.maxPlayers - players.length }).map((_, index) => (
-                  <div 
+                {Array.from({
+                  length: roomSettings.maxPlayers - players.length,
+                }).map((_, index) => (
+                  <div
                     key={`empty-${index}`}
                     className="flex items-center space-x-3 p-3 rounded-lg border-2 border-dashed border-white/30 bg-white/5"
                   >
                     <span className="text-2xl opacity-50">👤</span>
                     <div className="flex-1">
-                      <p className="text-white/50 text-sm">Waiting for player...</p>
+                      <p className="text-white/50 text-sm">
+                        Waiting for player...
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -271,10 +318,12 @@ export default function WaitingRoom() {
                         Starting Game...
                       </span>
                     ) : (
-                      `🚀 START GAME (${players.length} ${players.length === 1 ? 'Player' : 'Players'})`
+                      `🚀 START GAME (${players.length} ${
+                        players.length === 1 ? "Player" : "Players"
+                      })`
                     )}
                   </button>
-                  
+
                   {players.length === 1 && (
                     <p className="text-center text-white/80 text-sm">
                       💡 You can start the game solo to practice!
