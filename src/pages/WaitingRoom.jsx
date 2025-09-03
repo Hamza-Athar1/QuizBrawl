@@ -56,40 +56,6 @@ export default function WaitingRoom() {
   const [isStarting, setIsStarting] = useState(false);
   const [countdown, setCountdown] = useState(null);
 
-  // Simulate players joining (remove in production)
-  useEffect(() => {
-    const simulateJoins = () => {
-      const names = ["Brainy Bob", "Smart Sarah", "Clever Chris", "Wise Will"];
-      let playerCount = 1;
-
-      const interval = setInterval(() => {
-        if (playerCount < 4 && Math.random() > 0.7) {
-          const newPlayer = {
-            id: playerCount + 1,
-            name: names[playerCount - 1],
-            icon: playerIcons[playerCount],
-            isHost: false,
-            isYou: false,
-            isReady: Math.random() > 0.3,
-            joinedAt: new Date(),
-          };
-
-          setPlayers((prev) => [...prev, newPlayer]);
-          playerCount++;
-        }
-
-        if (playerCount >= 4) {
-          clearInterval(interval);
-        }
-      }, 3000);
-
-      return () => clearInterval(interval);
-    };
-
-    const cleanup = simulateJoins();
-    return cleanup;
-  }, []);
-
   // Countdown effect
   useEffect(() => {
     if (countdown > 0) {
@@ -304,7 +270,7 @@ export default function WaitingRoom() {
             {isHost && (
               <div className="bg-white/15 backdrop-blur-md rounded-2xl p-6 border-2 border-white/30 mb-6">
                 <h3 className="text-white font-bold text-lg mb-4 text-center">
-                  � Host Controls
+                  Host Controls
                 </h3>
                 <div className="space-y-3">
                   <button
@@ -339,7 +305,7 @@ export default function WaitingRoom() {
                 onClick={handleLeaveRoom}
                 className="bg-white/20 hover:bg-white/30 text-white font-bold py-3 px-6 rounded-xl transition-all duration-200 border border-white/30"
               >
-                � Leave Room
+                🚪 Leave Room
               </button>
             </div>
           </div>

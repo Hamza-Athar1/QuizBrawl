@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { createRoom, generateRoomCode } from "../lib/appwrite";
 
 export default function CreateRoom() {
   const navigate = useNavigate();
   const [roomSettings, setRoomSettings] = useState({
     roomName: "",
+    roomCode: "",
     playerName: "",
     maxPlayers: 8,
     questionCount: 10,
@@ -45,19 +47,34 @@ export default function CreateRoom() {
     }
 
     setIsCreating(true);
-    // TODO: Implement room creation logic with database
-    setTimeout(() => {
-      console.log("Creating room with settings:", roomSettings);
-      setIsCreating(false);
-      // Navigate to waiting room with generated room code and settings
-      const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    try {
+      // Generate room code and create room data
+      const roomCode = generateRoomCode();
+      const roomData = {
+        ...roomSettings,
+        roomCode,
+        hostName: roomSettings.playerName,
+        timer: roomSettings.timePerQuestion, // Map to expected field name
+      };
+
+      // Create room in database
+      const createdRoom = await createRoom(roomData);
+      console.log("Room created successfully:", createdRoom);
+
+      // Navigate to waiting room with settings
       navigate(`/room/${roomCode}`, {
         state: {
-          roomSettings,
+          roomSettings: roomData,
           isCreator: true,
         },
       });
-    }, 2000);
+    } catch (error) {
+      console.error("Failed to create room:", error);
+      alert("Failed to create room. Please try again.");
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   return (
