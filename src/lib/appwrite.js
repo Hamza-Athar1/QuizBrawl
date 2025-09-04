@@ -9,6 +9,9 @@ client
 export const databases = new TablesDB(client);
 export { ID, Query } from 'appwrite';
 
+// Export client for realtime subscriptions
+export const realtimeClient = client;
+
 // Database and Collection IDs - Add these after creating in Appwrite Console
 export const DATABASE_ID = import.meta.env.VITE_APPWRITE_DATABASE_ID;
 export const COLLECTIONS = {
@@ -31,7 +34,8 @@ export async function createRoom(roomData) {
         timer: roomData.timer,
         topic: roomData.topic,
         difficulty: roomData.difficulty,
-        currentQuestion: 0
+        currentQuestion: 0,
+        lastActivity: new Date().toISOString(),
       }
     );
     return response;
@@ -211,6 +215,8 @@ export async function cleanupAbandonedRooms() {
   }
 }
 
+
+  
 // Function to restart a finished game (reset room status)
 export async function restartRoom(roomId) {
   try {
@@ -248,3 +254,4 @@ export async function restartRoom(roomId) {
     throw error;
   }
 }
+

@@ -31,9 +31,9 @@ export default function CreateRoom() {
   ];
 
   const difficulties = [
-    { value: "easy", label: "Easy", emoji: "😊" },
-    { value: "medium", label: "Medium", emoji: "🤔" },
-    { value: "hard", label: "Hard", emoji: "😤" },
+    { value: "easy", label: "Easy" },
+    { value: "medium", label: "Medium" },
+    { value: "hard", label: "Hard" },
   ];
 
   const handleInputChange = (field, value) => {
@@ -97,9 +97,7 @@ export default function CreateRoom() {
                 Create Room
               </span>
             </h1>
-            <p className="text-sm opacity-90">
-              🚀 Set up your quiz battle arena!
-            </p>
+            <p className="text-sm opacity-90">Set up your quiz battle arena!</p>
           </div>
 
           {/* Settings Form */}
@@ -107,7 +105,7 @@ export default function CreateRoom() {
             {/* Room Name */}
             <div>
               <label className="block text-white font-bold text-sm mb-2">
-                🏠 Room Name
+                Room Name
               </label>
               <input
                 type="text"
@@ -122,7 +120,7 @@ export default function CreateRoom() {
             {/* Player Name */}
             <div>
               <label className="block text-white font-bold text-sm mb-2">
-                👤 Your Name
+                Your Name
               </label>
               <input
                 type="text"
@@ -141,7 +139,7 @@ export default function CreateRoom() {
               {/* Max Players */}
               <div>
                 <label className="block text-white font-bold text-xs mb-2">
-                  👥 Max Players
+                  Max Players
                 </label>
                 <select
                   value={roomSettings.maxPlayers}
@@ -161,7 +159,7 @@ export default function CreateRoom() {
               {/* Question Count */}
               <div>
                 <label className="block text-white font-bold text-xs mb-2">
-                  ❓ Questions
+                  Questions
                 </label>
                 <select
                   value={roomSettings.questionCount}
@@ -182,7 +180,7 @@ export default function CreateRoom() {
             {/* Time Per Question */}
             <div>
               <label className="block text-white font-bold text-sm mb-2">
-                ⏰ Time Per Question: {roomSettings.timePerQuestion}s
+                Time Per Question: {roomSettings.timePerQuestion}s
               </label>
               <input
                 type="range"
@@ -200,7 +198,7 @@ export default function CreateRoom() {
             {/* Topic */}
             <div>
               <label className="block text-white font-bold text-sm mb-2">
-                🎯 Topic
+                Topic
               </label>
               <select
                 value={roomSettings.topic}
@@ -218,7 +216,7 @@ export default function CreateRoom() {
             {/* Difficulty */}
             <div>
               <label className="block text-white font-bold text-sm mb-2">
-                🎚️ Difficulty
+                Difficulty
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {difficulties.map((diff) => (
@@ -231,7 +229,7 @@ export default function CreateRoom() {
                         : "bg-white/20 text-white hover:bg-white/30"
                     }`}
                   >
-                    {diff.emoji} {diff.label}
+                    {diff.label}
                   </button>
                 ))}
               </div>
@@ -249,7 +247,7 @@ export default function CreateRoom() {
                   Creating...
                 </span>
               ) : (
-                "🎊 CREATE ROOM 🎊"
+                "CREATE ROOM"
               )}
             </button>
 
@@ -258,7 +256,7 @@ export default function CreateRoom() {
               onClick={() => navigate("/")}
               className="w-full bg-white/20 hover:bg-white/30 text-white font-bold py-3 px-4 rounded-xl transition-all duration-200"
             >
-              ← Back to Home
+              Back to Home
             </button>
           </div>
         </div>

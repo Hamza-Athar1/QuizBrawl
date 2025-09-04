@@ -1,19 +1,20 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { deleteRoomAndPlayers, getRoomByCode } from "../lib/appwrite";
 
 const playerIcons = [
-  "🐱",
-  "🐶",
-  "🦊",
-  "🐸",
-  "🐯",
-  "🦁",
-  "🐻",
-  "🐼",
-  "🐨",
-  "🐰",
-  "🦄",
-  "🐙",
+  "A",
+  "B", 
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K",
+  "L",
 ];
 
 export default function WaitingRoom() {
@@ -55,6 +56,8 @@ export default function WaitingRoom() {
 
   const [isStarting, setIsStarting] = useState(false);
   const [countdown, setCountdown] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   // Countdown effect
   useEffect(() => {
@@ -90,6 +93,45 @@ export default function WaitingRoom() {
     navigate("/");
   };
 
+  const handleDeleteRoom = async () => {
+    if (!isHost) return; // Extra safety check
+
+    setIsDeleting(true);
+    try {
+      // First get the room data to get the room ID
+      const room = await getRoomByCode(roomCode);
+      if (room) {
+        // Delete the room and all associated players
+        await deleteRoomAndPlayers(room.$id, roomCode);
+        console.log("Room deleted successfully");
+
+        // Navigate back to home
+        navigate("/", {
+          state: {
+            message: "Room deleted successfully",
+          },
+        });
+      } else {
+        console.error("Room not found");
+        alert("Room not found or already deleted");
+      }
+    } catch (error) {
+      console.error("Failed to delete room:", error);
+      alert("Failed to delete room. Please try again.");
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteConfirm(false);
+    }
+  };
+
+  const handleDeleteConfirm = () => {
+    setShowDeleteConfirm(true);
+  };
+
+  const handleDeleteCancel = () => {
+    setShowDeleteConfirm(false);
+  };
+
   const currentPlayer = players.find((p) => p.isYou);
   const isHost = currentPlayer?.isHost;
   const readyPlayersCount = players.filter((p) => p.isReady).length;
@@ -112,6 +154,45 @@ export default function WaitingRoom() {
               {countdown}
             </div>
             <div className="text-2xl font-bold">Starting Game...</div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Room Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white/15 backdrop-blur-md rounded-2xl p-6 border-2 border-white/30 max-w-md w-full">
+            <div className="text-center text-white">
+              <div className="text-4xl mb-4">�️</div>
+              <h3 className="text-xl font-bold mb-2">Delete Room?</h3>
+              <p className="text-white/80 mb-6">
+                This will permanently delete the room and kick out all players.
+                This action cannot be undone.
+              </p>
+              <div className="flex space-x-3">
+                <button
+                  onClick={handleDeleteCancel}
+                  disabled={isDeleting}
+                  className="flex-1 bg-white/20 hover:bg-white/30 disabled:bg-white/10 text-white font-bold py-3 px-4 rounded-xl transition-all duration-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleDeleteRoom}
+                  disabled={isDeleting}
+                  className="flex-1 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-bold py-3 px-4 rounded-xl transition-all duration-200"
+                >
+                  {isDeleting ? (
+                    <span className="flex items-center justify-center">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      Deleting...
+                    </span>
+                  ) : (
+                    "Delete Room"
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -140,7 +221,7 @@ export default function WaitingRoom() {
                 onClick={handleCopyRoomCode}
                 className="bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-xl px-4 py-3 border-2 border-white/30 transition-all duration-200"
               >
-                📋
+                Copy
               </button>
             </div>
           </div>
@@ -151,7 +232,7 @@ export default function WaitingRoom() {
           <div className="lg:col-span-1">
             <div className="bg-white/15 backdrop-blur-md rounded-2xl p-6 border-2 border-white/30 mb-6">
               <h3 className="text-white font-bold text-lg mb-4 text-center">
-                🎯 Game Settings
+                Game Settings
               </h3>
               <div className="space-y-3 text-white">
                 <div className="flex justify-between items-center">
@@ -199,7 +280,7 @@ export default function WaitingRoom() {
             <div className="bg-white/15 backdrop-blur-md rounded-2xl p-6 border-2 border-white/30 mb-6">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="text-white font-bold text-lg">
-                  👥 Players ({players.length}/{roomSettings.maxPlayers})
+                  Players ({players.length}/{roomSettings.maxPlayers})
                 </h3>
                 <div className="text-sm text-white/80">
                   Ready: {readyPlayersCount}/{players.length}
@@ -255,7 +336,7 @@ export default function WaitingRoom() {
                     key={`empty-${index}`}
                     className="flex items-center space-x-3 p-3 rounded-lg border-2 border-dashed border-white/30 bg-white/5"
                   >
-                    <span className="text-2xl opacity-50">👤</span>
+                    <span className="text-2xl opacity-50">•</span>
                     <div className="flex-1">
                       <p className="text-white/50 text-sm">
                         Waiting for player...
@@ -284,7 +365,7 @@ export default function WaitingRoom() {
                         Starting Game...
                       </span>
                     ) : (
-                      `🚀 START GAME (${players.length} ${
+                      `START GAME (${players.length} ${
                         players.length === 1 ? "Player" : "Players"
                       })`
                     )}
@@ -292,9 +373,18 @@ export default function WaitingRoom() {
 
                   {players.length === 1 && (
                     <p className="text-center text-white/80 text-sm">
-                      💡 You can start the game solo to practice!
+                      You can start the game solo to practice!
                     </p>
                   )}
+
+                  {/* Delete Room Button */}
+                  <button
+                    onClick={handleDeleteConfirm}
+                    disabled={isDeleting || isStarting}
+                    className="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-bold py-3 px-4 rounded-xl transition-all duration-200 border border-red-400/50"
+                  >
+                    Delete Room
+                  </button>
                 </div>
               </div>
             )}
@@ -305,7 +395,7 @@ export default function WaitingRoom() {
                 onClick={handleLeaveRoom}
                 className="bg-white/20 hover:bg-white/30 text-white font-bold py-3 px-6 rounded-xl transition-all duration-200 border border-white/30"
               >
-                🚪 Leave Room
+                Leave Room
               </button>
             </div>
           </div>

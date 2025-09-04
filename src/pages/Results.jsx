@@ -28,9 +28,7 @@ export default function Results() {
         <div className="w-full max-w-2xl mx-auto">
           {/* Header */}
           <div className="text-center text-white mb-8">
-            <h1 className="text-4xl sm:text-5xl font-black mb-4">
-              🎊 GAME OVER! 🎊
-            </h1>
+            <h1 className="text-4xl sm:text-5xl font-black mb-4">GAME OVER!</h1>
             <div className="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/20 inline-block">
               <span className="text-lg font-bold">Room: {roomCode}</span>
             </div>
@@ -44,7 +42,7 @@ export default function Results() {
                 WINNER: {winner.name}
               </h2>
               <div className="text-yellow-300 text-xl font-bold">
-                🎯 {winner.score} points 🎯
+                {winner.score} points
               </div>
             </div>
           )}
@@ -85,7 +83,7 @@ export default function Results() {
           {/* Leaderboard */}
           <div className="bg-white/15 backdrop-blur-md rounded-2xl p-6 border border-white/20 mb-6">
             <h3 className="text-white font-bold text-lg mb-4 text-center">
-              🏆 Final Leaderboard 🏆
+              Final Leaderboard
             </h3>
             <div className="space-y-3">
               {sortedPlayers.map((player, index) => (
@@ -131,13 +129,13 @@ export default function Results() {
               onClick={() => navigate("/")}
               className="w-full bg-gradient-to-r from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 text-white font-black py-4 px-6 rounded-xl text-lg transform hover:scale-105 transition-all duration-200 shadow-xl border-2 border-white/20"
             >
-              🏠 BACK TO HOME
+              BACK TO HOME
             </button>
             <button
               onClick={() => navigate("/create-room")}
               className="w-full bg-gradient-to-r from-orange-400 to-red-500 hover:from-orange-500 hover:to-red-600 text-white font-black py-4 px-6 rounded-xl text-lg transform hover:scale-105 transition-all duration-200 shadow-xl border-2 border-white/20"
             >
-              � CREATE NEW ROOM
+              CREATE NEW ROOM
             </button>
           </div>
         </div>

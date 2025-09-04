@@ -2,18 +2,18 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 
 const playerIcons = [
-  "🐱",
-  "🐶",
-  "🦊",
-  "🐸",
-  "🐯",
-  "🦁",
-  "🐻",
-  "🐼",
-  "🐨",
-  "🐰",
-  "🦄",
-  "🐙",
+  "A",
+  "B",
+  "C",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I",
+  "J",
+  "K",
+  "L",
 ];
 
 export default function GameRoom() {
@@ -30,7 +30,7 @@ export default function GameRoom() {
   };
 
   const initialPlayers = location.state?.players || [
-    { id: 1, name: "You", score: 0, icon: "🐱", isYou: true },
+    { id: 1, name: "You", score: 0, icon: "A", isYou: true },
   ];
 
   const [gameState, setGameState] = useState({
@@ -189,7 +189,7 @@ export default function GameRoom() {
               timer <= 10 ? "animate-pulse bg-red-500/30" : ""
             }`}
           >
-            <span className="text-sm font-bold">⏰ {timer}s</span>
+            <span className="text-sm font-bold">{timer}s</span>
           </div>
         </div>
       </div>
@@ -265,16 +265,15 @@ export default function GameRoom() {
               <div className="mt-6 text-center">
                 {gameState.selectedAnswer === currentQuestion.correctAnswer ? (
                   <div className="text-green-300 font-bold text-lg">
-                    🎉 Correct! +50 points 🎉
+                    Correct! +50 points
                   </div>
                 ) : gameState.selectedAnswer ? (
                   <div className="text-red-300 font-bold text-lg">
-                    ❌ Wrong answer! Correct: {currentQuestion.correctAnswer}
+                    Wrong answer! Correct: {currentQuestion.correctAnswer}
                   </div>
                 ) : (
                   <div className="text-yellow-300 font-bold text-lg">
-                    ⏰ Time's up! Correct answer:{" "}
-                    {currentQuestion.correctAnswer}
+                    Time's up! Correct answer: {currentQuestion.correctAnswer}
                   </div>
                 )}
               </div>

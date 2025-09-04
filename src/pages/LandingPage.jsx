@@ -43,7 +43,7 @@ export default function LandingPage() {
           </div>
 
           <p className="text-sm sm:text-base mb-4 sm:mb-6 font-bold bg-white/20 backdrop-blur-sm rounded-xl px-3 sm:px-4 py-2 sm:py-3 shadow-lg">
-            🎉 Battle friends in quiz showdowns! 🏆
+            Battle friends in quiz showdowns!
           </p>
 
           {/* Action Buttons with fun shapes */}
@@ -52,20 +52,20 @@ export default function LandingPage() {
               onClick={() => navigate("/create-room")}
               className="w-full bg-gradient-to-r from-orange-400 to-red-500 hover:from-orange-500 hover:to-red-600 text-white font-black py-3 sm:py-4 px-4 sm:px-6 rounded-xl text-sm sm:text-base transform hover:scale-105 transition-all duration-200 shadow-xl border-2 border-white/20"
             >
-              🚀 CREATE ROOM
+              CREATE ROOM
             </button>
             <button
               onClick={() => navigate("/join-room")}
               className="w-full bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-black py-3 sm:py-4 px-4 sm:px-6 rounded-xl text-sm sm:text-base transform hover:scale-105 transition-all duration-200 shadow-xl border-2 border-white/20"
             >
-              🎯 JOIN ROOM
+              JOIN ROOM
             </button>
           </div>
 
           {/* Room Code Section with playful design */}
           <div className="bg-white/15 backdrop-blur-md rounded-2xl p-4 sm:p-6 shadow-xl border-2 border-white/30 mb-4">
             <p className="text-sm sm:text-base font-bold mb-2 sm:mb-3 text-yellow-300">
-              💫 Got a secret code? 💫
+              Got a secret code?
             </p>
             <div className="space-y-2 sm:space-y-3">
               <input
@@ -80,23 +80,9 @@ export default function LandingPage() {
                 onClick={handleJoinWithCode}
                 className="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-black py-2 sm:py-3 px-4 sm:px-5 rounded-xl text-sm sm:text-base transform hover:scale-105 transition-all duration-200 shadow-lg border-2 border-white/20"
               >
-                🎊 ENTER BATTLE 🎊
+                ENTER BATTLE
               </button>
             </div>
-          </div>
-
-          {/* Fun decorative elements */}
-          <div className="flex justify-center space-x-2 sm:space-x-3 text-xl sm:text-2xl">
-            <span className="animate-bounce">🎮</span>
-            <span className="animate-bounce" style={{ animationDelay: "0.2s" }}>
-              ⚡
-            </span>
-            <span className="animate-bounce" style={{ animationDelay: "0.4s" }}>
-              🏅
-            </span>
-            <span className="animate-bounce" style={{ animationDelay: "0.6s" }}>
-              🔥
-            </span>
           </div>
         </div>
       </div>
